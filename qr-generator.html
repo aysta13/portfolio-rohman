@@ -59,28 +59,47 @@
             margin-bottom: 25px;
         }
 
-        textarea {
+        label {
+            display: block;
+            text-align: left;
+            font-size: 12px;
+            margin: 15px 0 8px;
+            color: #cbd7e8;
+        }
+
+        input, textarea, select {
             width: 100%;
-            height: 110px;
-            padding: 14px;
+            padding: 13px;
             border: 1px solid #30435e;
-            border-radius: 10px;
+            border-radius: 9px;
             background: #0a1322;
             color: white;
             font-family: inherit;
             font-size: 13px;
-            resize: vertical;
             outline: none;
         }
 
-        textarea:focus {
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus, select:focus {
             border-color: #19baff;
+        }
+
+        .field {
+            display: none;
+        }
+
+        .field.active {
+            display: block;
         }
 
         button {
             width: 100%;
             padding: 13px;
-            margin-top: 15px;
+            margin-top: 18px;
             border: none;
             border-radius: 9px;
             background: #079bd8;
@@ -108,8 +127,7 @@
             align-items: center;
         }
 
-        #qrcode img,
-        #qrcode canvas {
+        #qrcode img, #qrcode canvas {
             max-width: 100%;
             height: auto;
         }
@@ -121,19 +139,19 @@
             margin-top: 12px;
         }
 
+        .error {
+            display: none;
+            color: #ff8585;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
         .back {
             display: inline-block;
             margin-top: 22px;
             color: #19baff;
             font-size: 12px;
             text-decoration: none;
-        }
-
-        .error {
-            display: none;
-            color: #ff8585;
-            font-size: 12px;
-            margin-top: 10px;
         }
 
         footer {
@@ -146,104 +164,204 @@
 
 <body>
 
-    <main class="container">
-        <div class="logo">ROHMAN.DEV</div>
+<main class="container">
 
-        <h1>Smart QR Generator</h1>
+    <div class="logo">ROHMAN.DEV</div>
 
-        <p class="description">
-            Buat QR Code dengan mudah dari teks atau alamat website.
-        </p>
+    <h1>Smart QR Generator</h1>
 
-        <textarea
-            id="qrText"
-            placeholder="Masukkan teks atau URL di sini..."
-        ></textarea>
+    <p class="description">
+        Buat QR Code untuk teks, website, Wi-Fi, dan nomor telepon.
+    </p>
 
-        <p class="error" id="errorMessage">
-            Masukkan teks atau URL terlebih dahulu.
-        </p>
+    <label for="qrType">Pilih Jenis QR Code</label>
 
-        <button onclick="generateQR()">Generate QR Code</button>
+    <select id="qrType" onchange="changeType()">
+        <option value="text">Teks Biasa</option>
+        <option value="url">Website / URL</option>
+        <option value="wifi">Wi-Fi</option>
+        <option value="phone">Nomor Telepon</option>
+    </select>
 
-        <section class="result" id="result">
-            <div id="qrcode"></div>
-        </section>
+    <div class="field active" id="textField">
+        <label for="textInput">Masukkan Teks</label>
+        <textarea id="textInput" placeholder="Tulis teks di sini..."></textarea>
+    </div>
 
-        <button class="download" id="downloadBtn" onclick="downloadQR()">
-            Download QR Code
-        </button>
+    <div class="field" id="urlField">
+        <label for="urlInput">Alamat Website</label>
+        <input id="urlInput" type="url" placeholder="https://contoh.com">
+    </div>
 
-        <a class="back" href="index.html">← Kembali ke Portfolio</a>
+    <div class="field" id="wifiField">
+        <label for="wifiName">Nama Wi-Fi (SSID)</label>
+        <input id="wifiName" type="text" placeholder="Nama jaringan Wi-Fi">
 
-        <footer>
-            © 2026 Rohman. Smart QR Generator.
-        </footer>
-    </main>
+        <label for="wifiPassword">Password Wi-Fi</label>
+        <input id="wifiPassword" type="password" placeholder="Password Wi-Fi">
 
-    <script>
-        let qrInstance = null;
+        <label for="wifiSecurity">Keamanan Wi-Fi</label>
+        <select id="wifiSecurity">
+            <option value="WPA">WPA / WPA2 / WPA3</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">Tanpa Password</option>
+        </select>
+    </div>
 
-        function generateQR() {
-            const text = document.getElementById("qrText").value.trim();
-            const qrBox = document.getElementById("qrcode");
-            const result = document.getElementById("result");
-            const error = document.getElementById("errorMessage");
-            const downloadBtn = document.getElementById("downloadBtn");
+    <div class="field" id="phoneField">
+        <label for="phoneInput">Nomor Telepon</label>
+        <input id="phoneInput" type="tel" placeholder="+628123456789">
+    </div>
 
-            if (!text) {
-                error.style.display = "block";
-                result.style.display = "none";
-                downloadBtn.style.display = "none";
-                return;
-            }
+    <p class="error" id="errorMessage"></p>
 
-            error.style.display = "none";
-            qrBox.innerHTML = "";
+    <button onclick="generateQR()">Generate QR Code</button>
 
-            if (typeof QRCode === "undefined") {
-                error.textContent = "Library QR Code gagal dimuat. Periksa koneksi internet.";
-                error.style.display = "block";
-                return;
-            }
+    <section class="result" id="result">
+        <div id="qrcode"></div>
+    </section>
 
-            qrInstance = new QRCode(qrBox, {
-                text: text,
-                width: 220,
-                height: 220,
-                colorDark: "#080d18",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.H
-            });
+    <button class="download" id="downloadBtn" onclick="downloadQR()">
+        Download QR Code
+    </button>
 
-            result.style.display = "block";
-            downloadBtn.style.display = "block";
+    <a class="back" href="index.html">← Kembali ke Portfolio</a>
+
+    <footer>
+        © 2026 Rohman. Smart QR Generator.
+    </footer>
+
+</main>
+
+<script>
+    function changeType() {
+        const type = document.getElementById("qrType").value;
+
+        document.querySelectorAll(".field").forEach(field => {
+            field.classList.remove("active");
+        });
+
+        document.getElementById(type + "Field").classList.add("active");
+
+        document.getElementById("result").style.display = "none";
+        document.getElementById("downloadBtn").style.display = "none";
+        document.getElementById("errorMessage").style.display = "none";
+    }
+
+    function escapeWifiValue(value) {
+        return value.replace(/([\\;,:"])/g, "\\$1");
+    }
+
+    function generateQR() {
+        const type = document.getElementById("qrType").value;
+        const error = document.getElementById("errorMessage");
+        const result = document.getElementById("result");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const qrBox = document.getElementById("qrcode");
+
+        let content = "";
+
+        error.style.display = "none";
+
+        if (type === "text") {
+            content = document.getElementById("textInput").value.trim();
         }
 
-        function downloadQR() {
-            const qrBox = document.getElementById("qrcode");
-            const canvas = qrBox.querySelector("canvas");
-            const image = qrBox.querySelector("img");
+        else if (type === "url") {
+            content = document.getElementById("urlInput").value.trim();
 
-            let imageURL = "";
-
-            if (canvas) {
-                imageURL = canvas.toDataURL("image/png");
-            } else if (image) {
-                imageURL = image.src;
+            if (content && !/^https?:\/\//i.test(content)) {
+                content = "https://" + content;
             }
+        }
 
-            if (!imageURL) {
-                alert("QR Code belum tersedia.");
+        else if (type === "wifi") {
+            const name = document.getElementById("wifiName").value.trim();
+            const password = document.getElementById("wifiPassword").value;
+            const security = document.getElementById("wifiSecurity").value;
+
+            if (name && security !== "nopass" && !password) {
+                showError("Masukkan password Wi-Fi.");
                 return;
             }
 
-            const link = document.createElement("a");
-            link.href = imageURL;
-            link.download = "rohman-qr-code.png";
-            link.click();
+            if (name) {
+                content = "WIFI:T:" + security +
+                    ";S:" + escapeWifiValue(name) +
+                    ";P:" + escapeWifiValue(password) + ";;";
+            }
         }
-    </script>
+
+        else if (type === "phone") {
+            const phone = document.getElementById("phoneInput").value.trim();
+
+            if (phone && !/^\+?[0-9\s()-]{6,20}$/.test(phone)) {
+                showError("Periksa kembali nomor telepon.");
+                return;
+            }
+
+            if (phone) {
+                content = "tel:" + phone.replace(/[\s()-]/g, "");
+            }
+        }
+
+        if (!content) {
+            showError("Silakan isi data terlebih dahulu.");
+            return;
+        }
+
+        if (typeof QRCode === "undefined") {
+            showError("Library QR gagal dimuat. Periksa koneksi internet.");
+            return;
+        }
+
+        qrBox.innerHTML = "";
+
+        new QRCode(qrBox, {
+            text: content,
+            width: 220,
+            height: 220,
+            colorDark: "#080d18",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        result.style.display = "block";
+        downloadBtn.style.display = "block";
+    }
+
+    function showError(message) {
+        const error = document.getElementById("errorMessage");
+        error.textContent = message;
+        error.style.display = "block";
+        document.getElementById("result").style.display = "none";
+        document.getElementById("downloadBtn").style.display = "none";
+    }
+
+    function downloadQR() {
+        const qrBox = document.getElementById("qrcode");
+        const canvas = qrBox.querySelector("canvas");
+        const image = qrBox.querySelector("img");
+
+        let imageURL = "";
+
+        if (canvas) {
+            imageURL = canvas.toDataURL("image/png");
+        } else if (image) {
+            imageURL = image.src;
+        }
+
+        if (!imageURL) {
+            alert("QR Code belum tersedia.");
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = imageURL;
+        link.download = "rohman-qr-code.png";
+        link.click();
+    }
+</script>
 
 </body>
 </html>
