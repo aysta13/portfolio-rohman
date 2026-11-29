@@ -852,3 +852,21 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+
+.project-link {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 9px 15px;
+    background: #079bd8;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.project-link:hover {
+    background: #087fb8;
+    transform: translateY(-2px);
+}
